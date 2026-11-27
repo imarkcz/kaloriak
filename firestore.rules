@@ -12,5 +12,10 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+    // Býk (grafy a trhy) sdílí tento Firebase projekt kvůli přihlášení,
+    // ale data má ve vlastní kolekci, aby se aplikace navzájem nepřepisovaly.
+    match /byk/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
   }
 }
