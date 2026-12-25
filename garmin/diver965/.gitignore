@@ -1,0 +1,4 @@
+bin/
+*.der
+*.pem
+*.debug.xml
