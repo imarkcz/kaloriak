@@ -23,7 +23,7 @@ class Dc{constructor(){this.cv=document.createElement('canvas');this.cv.width=th
  drawBitmap(a,b,d){this.x.drawImage(d.dc.cv,a,b)}
  drawText(a,b,F,s,j){const g=[...s].map(c=>{const q=F.g[c.charCodeAt(0)];if(!q)throw Error('missing glyph '+c);return q});const w=g.reduce((t,q)=>t+q.xadvance,0);
   let px=j&1?a-Math.trunc(w/2):a,py=j&4?b-Math.trunc(F.h/2):b;(window.boxes??=[]).push([s,px,py,w,F.h]);
-  for(const q of g){if(q.width){const t=document.createElement('canvas');t.width=q.width;t.height=q.height;const y=t.getContext('2d');y.fillStyle=this.f;y.fillRect(0,0,99,99);
+  for(const q of g){if(q.width){const t=document.createElement('canvas');t.width=q.width;t.height=q.height;const y=t.getContext('2d');y.fillStyle=this.f;y.fillRect(0,0,q.width,q.height);
    const m=y.getImageData(0,0,q.width,q.height);for(let i=0;i<m.data.length;i+=4){const X=q.x+(i/4)%q.width,Y=q.y+((i/4)/q.width|0);m.data[i+3]=F.d[(Y*F.w+X)*4]}y.putImageData(m,0,0);this.x.drawImage(t,px+q.xoffset,py+q.yoffset)}px+=q.xadvance}}}
 class BB{constructor(){this.dc=new Dc()}getDc(){return this.dc}}
 const Graphics={COLOR_BLACK:0,COLOR_TRANSPARENT:-1,TEXT_JUSTIFY_CENTER:1,TEXT_JUSTIFY_VCENTER:4,TEXT_JUSTIFY_LEFT:0,FONT_XTINY:0,BufferedBitmap:BB,createBufferedBitmap:()=>({get:()=>new BB()})};
