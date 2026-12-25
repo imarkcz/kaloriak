@@ -7,7 +7,7 @@ import Toybox.WatchUi;
 
 //! Analog diver face for the Forerunner 965 (454 x 454 AMOLED).
 //! The dial is drawn once into a buffer; every update only copies it and adds
-//! two numbers and three hands. No objects are created for drawing in onUpdate.
+//! two numbers, the battery level and three hands. No objects are created for drawing in onUpdate.
 class DiverView extends WatchUi.WatchFace {
     // Exact RGB565 values: the 65 536-colour display shows them unchanged
     private const LUME = 0xEFE7CE;
@@ -39,6 +39,7 @@ class DiverView extends WatchUi.WatchFace {
     private var _dataMinute as Number = -1;
     private var _steps as String = "--";
     private var _calories as String = "--";
+    private var _batteryPx as Float = 42.0; // filled height of the 6 o'clock marker, 0 to 42 px
 
     // Reused polygon buffers
     private var _quad as Array<Point2D> = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]] as Array<Point2D>;
@@ -111,6 +112,13 @@ class DiverView extends WatchUi.WatchFace {
         dc.drawText(138, 215, _valueFont, _steps, center);
         dc.drawText(316, 215, _valueFont, _calories, center);
 
+        // The 6 o'clock marker is the battery: full = whole marker, it empties from the top
+        if (_batteryPx > 0.0) {
+            aim(180.0);
+            dc.setColor(LUME, Graphics.COLOR_TRANSPARENT);
+            bar(dc, 162.0 - _batteryPx, 162.0, 8.0);
+        }
+
         drawHand(dc, (hour % 12) * 30.0 + min * 0.5, HOUR_LEN, 8.0);
         drawHand(dc, min * 6.0 + sec * 0.1, MIN_LEN, 6.5);
 
@@ -140,11 +148,13 @@ class DiverView extends WatchUi.WatchFace {
         blade(dc, 33.0, len - 5.0, half - 2.0);
     }
 
-    //! Steps and calories; a missing value is shown as "--"
+    //! Steps, calories and battery; a missing count is shown as "--"
     private function readData() as Void {
         var info = ActivityMonitor.getInfo();
         _steps = format(info.steps);
         _calories = format(info.calories);
+        // Whole pixels keep the edge of the level sharp
+        _batteryPx = Math.round(System.getSystemStats().battery * 0.42).toFloat();
     }
 
     private function format(value as Number?) as String {
@@ -220,6 +230,10 @@ class DiverView extends WatchUi.WatchFace {
                 if (h == 0) {
                     wedge(dc, 116.0 + layer * 6.0, 164.0 - inset, 22.0 - layer * 3.8);
                 } else if (h == 6) {
+                    // Only the frame, the battery level is drawn in drawActive
+                    if (layer == 1) {
+                        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                    }
                     bar(dc, 118.0 + inset, 164.0 - inset, 10.0 - inset);
                 } else if (h % 3 == 0) {
                     bar(dc, 146.0 + inset, 164.0 - inset, 6.0 - inset);

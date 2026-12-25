@@ -2,6 +2,7 @@
 
 Analogový ciferník v potápěčském stylu pro Garmin Forerunner 965 (454 × 454, AMOLED).
 Ukazuje čas, kroky a dnešní spálené kalorie (součet za den, jak ho počítají hodinky).
+Značka na šestce je baterie: plná = celá značka, vybíjí se odshora (na náhledu 60 %).
 
 ![Náhled](preview.png)
 

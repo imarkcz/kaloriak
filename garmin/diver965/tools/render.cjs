@@ -28,7 +28,7 @@ class Dc{constructor(){this.cv=document.createElement('canvas');this.cv.width=th
 class BB{constructor(){this.dc=new Dc()}getDc(){return this.dc}}
 const Graphics={COLOR_BLACK:0,COLOR_TRANSPARENT:-1,TEXT_JUSTIFY_CENTER:1,TEXT_JUSTIFY_VCENTER:4,TEXT_JUSTIFY_LEFT:0,FONT_XTINY:0,BufferedBitmap:BB,createBufferedBitmap:()=>({get:()=>new BB()})};
 const WatchFace={initialize(){}},Rez={Fonts:{Value:'value',Label:'label',Bezel:'bezel'}},LOADED={},WatchUi={loadResource:n=>LOADED[n],requestUpdate(){}};
-const S={hour:10,min:8,sec:36,steps:8426,calories:1874},System={getClockTime:()=>S,getDisplayMode:()=>1,DISPLAY_MODE_OFF:2,println:console.log},ActivityMonitor={getInfo:()=>S};
+const S={hour:10,min:8,sec:36,steps:8426,calories:1874,battery:86},System={getSystemStats:()=>S,getClockTime:()=>S,getDisplayMode:()=>1,DISPLAY_MODE_OFF:2,println:console.log},ActivityMonitor={getInfo:()=>S};
 async function loadFonts(f){for(const n in f){const im=new Image();im.src=f[n].png;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
  const g={};for(const l of f[n].fnt.split('\\n'))if(l.startsWith('char ')){const o=Object.fromEntries(l.slice(5).split(' ').map(t=>t.split('=').map((v,i)=>i?+v:v)));g[o.id]=o}
  LOADED[n]={g,w:im.width,h:+/lineHeight=(\\d+)/.exec(f[n].fnt)[1],d:x.getImageData(0,0,im.width,im.height).data}}onLayout()}
@@ -36,8 +36,8 @@ const to565=d=>{for(let i=0;i<d.length;i+=4){let r=d[i]>>3,g=d[i+1]>>2,b=d[i+2]>
 function frame(o,aod){Object.assign(S,o);aod?onEnterSleep():onExitSleep();const dc=new Dc();window.boxes=[];onUpdate(dc);const m=dc.x.getImageData(0,0,454,454);to565(m.data);dc.x.putImageData(m,0,0);return dc}
 ${src}` });
   await p.evaluate(f => loadFonts(f), fonts);
-  const base = { hour: 10, min: 8, sec: 36, steps: 8426, calories: 1874 };
-  const shots = { '1008': [base], '2359': [{ hour: 23, min: 59, sec: 20, steps: 24310, calories: 3412 }], 'missing': [{ ...base, steps: null, calories: null }], 'always-on': [base, true] };
+  const base = { hour: 10, min: 8, sec: 36, steps: 8426, calories: 1874, battery: 86 };
+  const shots = { '1008': [base], '2359': [{ hour: 23, min: 59, sec: 20, steps: 24310, calories: 3412 }], 'missing': [{ ...base, steps: null, calories: null }], 'battery-100': [{ ...base, battery: 100 }], 'battery-60': [{ ...base, battery: 60 }], 'battery-10': [{ ...base, battery: 10 }], 'battery-0': [{ ...base, battery: 0 }], 'always-on': [base, true] };
   for (const [n, [s, aod]] of Object.entries(shots)) {
     const r = await p.evaluate(([s, a]) => { const d = frame(s, a); return [d.cv.toDataURL(), boxes]; }, [s, !!aod]);
     fs.writeFileSync(`${out}/${n}.png`, Buffer.from(r[0].split(',')[1], 'base64'));
